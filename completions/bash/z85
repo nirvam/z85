@@ -1,0 +1,21 @@
+# bash completion for z85                                  -*- shell-script -*-
+
+_z85() {
+    local cur prev words cword
+    _init_completion || return
+
+    case "$prev" in
+        -w|--wrap)
+            COMPREPLY=($(compgen -W "0 76 80 120" -- "$cur"))
+            return
+            ;;
+    esac
+
+    if [[ "$cur" == -* ]]; then
+        COMPREPLY=($(compgen -W "-d --decode -i --ignore-garbage -p --padding -w --wrap --help --version" -- "$cur"))
+        return
+    fi
+
+    _filedir
+} &&
+complete -F _z85 z85

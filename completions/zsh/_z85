@@ -1,0 +1,14 @@
+#compdef z85
+
+_z85() {
+  _arguments -s -S : \
+    '(: -)'{-h,--help}'[display help information]' \
+    '(: -)'{-v,-V,--version}'[display version information]' \
+    '(-d --decode)'{-d,--decode}'[decode data]' \
+    '(-i --ignore-garbage)'{-i,--ignore-garbage}'[when decoding, ignore non-alphabet characters]' \
+    '(-p --padding)'{-p,--padding}'[enable PKCS#7 padding (encode) and unpadding (decode)]' \
+    '(-w --wrap)'{-w+,--wrap=}'[wrap encoded lines after COLS character (default 76)]:number of columns [76]' \
+    '1:input file:_files'
+}
+
+_z85 "$@"

@@ -1,0 +1,51 @@
+.TH Z85 "1" "August 2026" "z85 0.1.0" "User Commands"
+.SH NAME
+z85 \- Z85 encode/decode data and print to standard output
+.SH SYNOPSIS
+.B z85
+[\fI\,OPTION\/\fR]... [\fI\,FILE\/\fR]
+.SH DESCRIPTION
+.PP
+Z85 encode or decode FILE, or standard input, to standard output.
+Z85 is an ASCII-printable encoding for binary data defined by ZeroMQ (RFC 32/Z85).
+.PP
+With no FILE, or when FILE is \-, read standard input.
+.PP
+Mandatory arguments to long options are mandatory for short options too.
+.TP
+\fB\-d\fR, \fB\-\-decode\fR
+decode data
+.TP
+\fB\-i\fR, \fB\-\-ignore\-garbage\fR
+when decoding, ignore non\-alphabet characters
+.TP
+\fB\-p\fR, \fB\-\-padding\fR
+enable PKCS#7 padding when encoding (pads 1\-4 bytes) and unpadding when decoding
+.TP
+\fB\-w\fR, \fB\-\-wrap\fR=\fICOLS\fR
+wrap encoded lines after COLS character (default 76).
+Use 0 to disable line wrapping
+.TP
+\fB\-\-help\fR
+display this help and exit
+.TP
+\fB\-\-version\fR
+output version information and exit
+.PP
+The data are encoded as described for the Z85 alphabet (ZeroMQ RFC 32).
+By default, raw binary input for encoding must be a multiple of 4 bytes,
+and decoding input must be a multiple of 5 printable Z85 characters (excluding whitespace).
+When \fB\-\-padding\fR is specified, PKCS#7 padding is applied to pad unaligned inputs to 4-byte boundaries during encoding and strip padding after decoding.
+Use \fB\-\-ignore\-garbage\fR to attempt to recover from any other non\-alphabet bytes in the encoded stream.
+.SH AUTHOR
+Written by Marvin Zhang <marvin.beeblebrox@gmail.com>.
+.SH "REPORTING BUGS"
+Report bugs to: <https://github.com/nirvam/z85/issues>
+.SH COPYRIGHT
+Copyright \(co 2026 Marvin Zhang <marvin.beeblebrox@gmail.com>.
+License MIT: MIT License <https://opensource.org/licenses/MIT>.
+.br
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+.SH "SEE ALSO"
+\fBbase64\fP(1), \fBbasenc\fP(1)
