@@ -10,7 +10,7 @@ options=('!debug')
 depends=('gcc-libs')
 makedepends=('cargo')
 source=("$pkgname-$pkgver.tar.gz::$url/archive/v$pkgver.tar.gz")
-sha256sums=('SKIP')
+sha256sums=('dc1e1a1462cd850adc493a33ea0fe953a1d4d968313dcc8016b2de9e5da5f9c2')
 
 prepare() {
   cd "$pkgname-$pkgver"
