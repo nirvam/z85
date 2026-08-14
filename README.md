@@ -11,21 +11,21 @@ A zero-dependency, `base64`-compatible Z85 (ZeroMQ RFC 32) CLI tool written in R
 
 ## Installation
 
-### Arch Linux
+### Arch Linux (AUR)
 
-Install the pre-built package from [GitHub Releases](https://github.com/nirvam/z85/releases):
-
-```bash
-sudo pacman -U https://github.com/nirvam/z85/releases/download/v0.1.0/z85-0.1.0-1-x86_64.pkg.tar.zst
-```
-
-Or build from source using `PKGBUILD`:
+Install from AUR using your favorite AUR helper:
 
 ```bash
-git clone https://github.com/nirvam/z85.git
-cd z85
-makepkg -si
+# Build from source
+paru -S z85
+
+# Pre-built binary
+paru -S z85-bin
 ```
+
+### Pre-built Binaries (Linux / macOS / Windows)
+
+Download the pre-compiled archive for your platform and architecture from [GitHub Releases](https://github.com/nirvam/z85/releases).
 
 ### From Source (Makefile / Cargo)
 

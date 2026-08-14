@@ -11,42 +11,74 @@ permissions:
 
 jobs:
   build-release:
-    name: Build Release Assets
-    runs-on: ubuntu-latest
-    container:
-      image: archlinux:base-devel
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-latest
+          - target: x86_64-apple-darwin
+            os: macos-13
+          - target: aarch64-apple-darwin
+            os: macos-latest
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Install build dependencies
-        run: |
-          pacman -Syu --noconfirm rust cargo git sudo tar gzip
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
 
-      - name: Build binary archive & pacman package
+      - name: Install Linux ARM64 cross linker
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
         run: |
-          useradd -m builder
-          echo "builder ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
-          chown -R builder:builder .
-          su builder -c "makepkg -s --noconfirm"
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu
+          echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc" >> $GITHUB_ENV
 
-          # Create generic binary release tarball for z85-bin AUR package
+      - name: Build binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package Release Assets (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
           TAG_NAME="${GITHUB_REF_NAME}"
-          VER_NAME="${TAG_NAME#v}"
-          TARBALL_NAME="z85-${TAG_NAME}-x86_64-unknown-linux-gnu.tar.gz"
+          ARCHIVE_NAME="z85-${TAG_NAME}-${{ matrix.target }}.tar.gz"
+          
+          # Create archive containing binary, docs and completions
+          tar -czf "${ARCHIVE_NAME}" \
+            -C "target/${{ matrix.target }}/release" z85 \
+            -C "${GITHUB_WORKSPACE}" z85.1 LICENSE README.md completions
 
-          SRC_DIR="src/z85-${VER_NAME}"
-          tar -czf "$TARBALL_NAME" \
-            -C "${SRC_DIR}/target/release" z85 \
-            -C "${GITHUB_WORKSPACE}" z85.1 LICENSE completions
+      - name: Package Release Assets (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME}"
+          ARCHIVE_NAME="z85-${TAG_NAME}-${{ matrix.target }}.zip"
 
-      - name: Release built assets
+          mkdir -p staging
+          cp "target/${{ matrix.target }}/release/z85.exe" staging/
+          cp z85.1 LICENSE README.md staging/
+          cp -r completions staging/
+          
+          7z a "${ARCHIVE_NAME}" ./staging/*
+
+      - name: Release assets to GitHub
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            *.pkg.tar.zst
             *.tar.gz
+            *.zip
           overwrite: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
