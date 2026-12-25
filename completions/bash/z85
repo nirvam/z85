@@ -1,8 +1,8 @@
 # bash completion for z85                                  -*- shell-script -*-
 
 _z85() {
-    local cur prev words cword
-    _init_completion || return
+    local cur prev words cword split
+    _init_completion -s || return
 
     case "$prev" in
         -w|--wrap)
@@ -11,8 +11,10 @@ _z85() {
             ;;
     esac
 
+    $split && return
+
     if [[ "$cur" == -* ]]; then
-        COMPREPLY=($(compgen -W "-d --decode -i --ignore-garbage -p --padding -w --wrap --help --version" -- "$cur"))
+        COMPREPLY=($(compgen -W "-d --decode -i --ignore-garbage -p --padding -w --wrap -h --help -v -V --version" -- "$cur"))
         return
     fi
 

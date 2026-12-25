@@ -12,8 +12,8 @@ build:
 	$(CARGO) build --release
 
 check:
-	$(CARGO) check
 	$(CARGO) fmt --check
+	$(CARGO) clippy --all-targets -- -D warnings
 
 test:
 	$(CARGO) test

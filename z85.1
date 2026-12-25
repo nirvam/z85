@@ -1,4 +1,4 @@
-.TH Z85 "1" "August 2026" "z85 0.1.0" "User Commands"
+.TH Z85 "1" "December 2026" "z85 0.2.0" "User Commands"
 .SH NAME
 z85 \- Z85 encode/decode data and print to standard output
 .SH SYNOPSIS
@@ -20,22 +20,27 @@ decode data
 when decoding, ignore non\-alphabet characters
 .TP
 \fB\-p\fR, \fB\-\-padding\fR
-enable PKCS#7 padding when encoding (pads 1\-4 bytes) and unpadding when decoding
+enable strict PKCS#7 padding when encoding (pads 1\-4 bytes) and unpadding when decoding
 .TP
 \fB\-w\fR, \fB\-\-wrap\fR=\fICOLS\fR
-wrap encoded lines after COLS character (default 76).
-Use 0 to disable line wrapping
+wrap encoded lines after COLS characters (default 76).
+Use 0 to disable line wrapping and trailing newline
 .TP
-\fB\-\-help\fR
+\fB\-h\fR, \fB\-\-help\fR
 display this help and exit
 .TP
-\fB\-\-version\fR
+\fB\-v\fR, \fB\-V\fR, \fB\-\-version\fR
 output version information and exit
 .PP
 The data are encoded as described for the Z85 alphabet (ZeroMQ RFC 32).
-By default, raw binary input for encoding must be a multiple of 4 bytes,
-and decoding input must be a multiple of 5 printable Z85 characters (excluding whitespace).
-When \fB\-\-padding\fR is specified, PKCS#7 padding is applied to pad unaligned inputs to 4-byte boundaries during encoding and strip padding after decoding.
+By default (without \fB\-\-padding\fR), raw binary input for encoding must be a multiple of 4 bytes,
+decoding input must be a multiple of 5 printable Z85 characters (excluding whitespace),
+and empty input produces empty output (matching GNU \fBbase64\fP).
+.PP
+When \fB\-\-padding\fR is specified, strict PKCS#7 padding is applied to guarantee bijectivity:
+1\-4 padding bytes are always appended during encoding (so even empty input encodes to a non\-empty
+5\-character padding block), and decoding rejects empty or improperly padded streams.
+.PP
 Use \fB\-\-ignore\-garbage\fR to attempt to recover from any other non\-alphabet bytes in the encoded stream.
 .SH AUTHOR
 Written by Marvin Zhang <marvin.beeblebrox@gmail.com>.
