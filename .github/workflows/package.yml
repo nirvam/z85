@@ -22,7 +22,7 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-latest
           - target: x86_64-apple-darwin
-            os: macos-13
+            os: macos-latest
           - target: aarch64-apple-darwin
             os: macos-latest
           - target: x86_64-pc-windows-msvc
@@ -53,7 +53,7 @@ jobs:
         run: |
           TAG_NAME="${GITHUB_REF_NAME}"
           ARCHIVE_NAME="z85-${TAG_NAME}-${{ matrix.target }}.tar.gz"
-          
+
           # Create archive containing binary, docs and completions
           tar -czf "${ARCHIVE_NAME}" \
             -C "target/${{ matrix.target }}/release" z85 \
@@ -70,7 +70,7 @@ jobs:
           cp "target/${{ matrix.target }}/release/z85.exe" staging/
           cp z85.1 LICENSE README.md staging/
           cp -r completions staging/
-          
+
           7z a "${ARCHIVE_NAME}" ./staging/*
 
       - name: Release assets to GitHub
@@ -79,6 +79,6 @@ jobs:
           files: |
             *.tar.gz
             *.zip
-          overwrite: true
+          overwrite_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
