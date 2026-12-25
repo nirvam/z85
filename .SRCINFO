@@ -11,6 +11,6 @@ pkgbase = z85
 	depends = libgcc
 	options = !debug
 	source = z85-0.2.0.tar.gz::https://github.com/nirvam/z85/archive/v0.2.0.tar.gz
-	sha256sums = e1e4527a0b1b76ea18503715614c51e1cbcc4d5fd49b97332805d0a5240ae02b
+	sha256sums = fcf577e3dbb235d63cabe36f572ccec62418c97ccd5f701ea732b01211f09498
 
 pkgname = z85
